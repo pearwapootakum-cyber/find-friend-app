@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Find a Friend for the Moment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f4f6f8;
+        }
+        h1 {
+            color: #2e7d32;
+            text-align: center;
+        }
+        .stats {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .form-container,
+        .recommendations {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        textarea {
+            height: 110px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s ease;
+        }
+        button:hover {
+            background-color: #43a047;
+        }
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .recommendations h2 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        .friend-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border-left: 4px solid #4CAF50;
+        }
+        .friend-nickname {
+            font-weight: bold;
+            font-size: 17px;
+            color: #333;
+        }
+        .friend-message {
+            margin-top: 6px;
+            font-style: italic;
+            color: #555;
+        }
+        .similarity {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #888;
+        }
+        .hint {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Find a Friend for the Moment</h1>
+
+<p class="stats">
+    {{ total_users }} user(s) currently sharing their thoughts
+</p>
+
+{% if error_message %}
+<div class="error">{{ error_message }}</div>
+{% endif %}
+
+{% if success_message %}
+<div class="success">{{ success_message }}</div>
+{% endif %}
+
+<div class="form-container">
+    <p class="hint">
+        Enter what you are thinking about.  
+        We use AI embeddings to find people with similar thoughts.
+    </p>
+
+    <form method="POST">
+        <label for="nickname">Your Nickname</label>
+        <input type="text" id="nickname" name="nickname" required>
+
+        <label for="message">What are you thinking about?</label>
+        <textarea id="message" name="message" required></textarea>
+
+        <button type="submit">Find Friends</button>
+    </form>
+</div>
+
+{% if recommendations %}
+<div class="recommendations">
+    <h2>Friend Recommendations</h2>
+    <p>You might connect with these people:</p>
+
+    {% for friend in recommendations %}
+    <div class="friend-card">
+        <div class="friend-nickname">{{ friend.nickname }}</div>
+        <div class="friend-message">"{{ friend.message }}"</div>
+        <div class="similarity">
+            Similarity: {{ "%.2f"|format(friend.similarity) }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% elif success_message and total_users > 1 %}
+<div class="recommendations">
+    <h2>No Strong Matches Found</h2>
+    <p>There are users, but no very similar messages right now.</p>
+</div>
+{% endif %}
+
+</body>
+</html>
